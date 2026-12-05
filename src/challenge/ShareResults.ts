@@ -7,7 +7,7 @@ const difficultyName = { easy: '新手', normal: '竞速', hard: '专业', maste
 
 function publishedSite(): URL | null {
   const canonical = document.querySelector<HTMLLinkElement>('link[rel=canonical]')?.href
-  const site = canonical ? new URL(canonical) : new URL('.', location.href)
+  const site = canonical ? new URL(canonical) : new URL('.', document.baseURI)
   if (!['https:', 'http:'].includes(site.protocol) ||
       ['localhost', '127.0.0.1', '[::1]'].includes(site.hostname)) return null
   return site

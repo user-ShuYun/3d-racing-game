@@ -1,4 +1,5 @@
 import { defineConfig, loadEnv } from 'vite'
+import edgeoneConfig from './edgeone.json'
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '')
@@ -25,6 +26,21 @@ export default defineConfig(({ mode }) => {
             { tag: 'link', attrs: { rel: 'canonical', href: site.href }, injectTo: 'head' },
           ],
         }
+      },
+    }, {
+      name: 'static-host-fallback',
+      apply: 'build',
+      enforce: 'post',
+      generateBundle(_options, bundle) {
+        const index = bundle['index.html']
+        if (index?.type !== 'asset' || typeof index.source !== 'string') {
+          this.error('Expected the built game homepage.')
+        }
+        // A host may serve this document at /play/a/b/. Its assets live at the site root.
+        // The regular index stays relative so the same build can also sit in a subdirectory.
+        const shell = index.source.replace('<head>', '<head>\n    <base href="/" />')
+        this.emitFile({ type: 'asset', fileName: 'spa-shell.html', source: shell })
+        this.emitFile({ type: 'asset', fileName: 'edgeone.json', source: JSON.stringify(edgeoneConfig, null, 2) })
       },
     }],
     build: {

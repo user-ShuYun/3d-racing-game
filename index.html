@@ -20,16 +20,43 @@
     <meta name="twitter:card" content="summary_large_image" />
     <style>
       html,body{margin:0;background:#17191c}
-      #boot{position:fixed;inset:0;z-index:1000;background:#17191c;color:#f5eadb;display:grid;place-content:center;font:600 15px system-ui,sans-serif}
-      #boot[hidden]{display:none}#boot strong{font:italic 900 clamp(44px,9vw,90px)/1 Arial,sans-serif;letter-spacing:-.07em}
-      #boot progress{accent-color:#ff7545;width:100%;height:5px;margin:24px 0 12px}#boot span{color:#ffae88}
+      #boot{position:fixed;inset:0;z-index:1000;background:#17191c;color:#f5eadb;display:grid;place-content:center;padding:24px;font:600 15px system-ui,sans-serif}
+      #boot[hidden]{display:none}
+      #boot:not([hidden]) ~ #app{visibility:hidden}
+      #boot strong{font:italic 900 clamp(44px,9vw,90px)/1 Arial,sans-serif;letter-spacing:-.07em}
+      #boot strong::before{content:"";display:inline-block;width:.62em;height:.55em;margin-right:.1em;transform:skew(-28deg);background:repeating-linear-gradient(90deg,#ff7545 0 .13em,transparent .13em .21em);animation:engine-warmup .8s linear infinite}
+      @keyframes engine-warmup{to{background-position:.21em 0}}
+      @media (prefers-reduced-motion:reduce){#boot strong::before{animation:none}}
+      #boot progress{accent-color:#ff7545;width:100%;height:5px;margin:24px 0 12px}
+      #boot-label{color:#ffae88}
+      #boot-retry{justify-self:start;margin-top:14px;padding:8px 18px;color:#17191c;background:#ff925e;border:0;border-radius:3px;font:inherit;cursor:pointer}
+      #boot[data-failed] strong::before{animation:none}
     </style>
+    <script>
+      // This recovery UI also works when the first module never arrives.
+      function offerBootRetry(entryFailed) {
+        const boot = document.getElementById('boot')
+        if (!boot || boot.hidden || boot.hasAttribute('data-failed')) return
+        if (entryFailed) {
+          boot.setAttribute('data-failed', '')
+          document.getElementById('boot-label').textContent = '游戏入口加载失败，请检查网络后重试。'
+        }
+        document.getElementById('boot-retry').hidden = false
+      }
+      window.addEventListener('error', (event) => {
+        if (event.target instanceof HTMLScriptElement && event.target.type === 'module') {
+          if (document.getElementById('boot')) offerBootRetry(true)
+          else document.addEventListener('DOMContentLoaded', () => offerBootRetry(true), {once:true})
+        }
+      }, true)
+      setTimeout(() => offerBootRetry(false), 15000)
+    </script>
   </head>
   <body>
-    <div id="boot" role="status" aria-live="polite">
+    <div id="boot">
       <strong>APEXLINE</strong><progress id="boot-progress" max="100" value="3" aria-label="加载游戏"></progress>
-      <span id="boot-label">正在加载赛车引擎…</span>
-      <button id="boot-retry" type="button" hidden>重新载入</button>
+      <span id="boot-label" role="status">赛车引擎预热中...</span>
+      <button id="boot-retry" type="button" onclick="location.reload()" hidden>重新载入</button>
       <noscript>请开启 JavaScript 后重新载入游戏。</noscript>
     </div>
     <div id="app" data-mode="menu">

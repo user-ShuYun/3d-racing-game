@@ -1,6 +1,8 @@
 # Dependencies and generated bundles
 node_modules/
 dist/
+/release-dist.zip
+/release-dist.*.tmp
 offline/
 .vite/
 coverage/

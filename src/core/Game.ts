@@ -1,3 +1,6 @@
+import '../ui/style.css'
+import '../ui/championship.css'
+import '../ui/publicBeta.css'
 import { DirectionalLight, Matrix4, PCFShadowMap, Scene, Vector3, WebGLRenderer } from 'three'
 import { RaceAudio } from '../audio/RaceAudio'
 import { DrivingEffects } from '../entities/DrivingEffects'

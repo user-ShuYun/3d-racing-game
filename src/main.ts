@@ -1,9 +1,6 @@
-import './ui/style.css'
-import './ui/championship.css'
-import './ui/publicBeta.css'
-
 const progress = document.querySelector<HTMLProgressElement>('#boot-progress')!
 const label = document.querySelector<HTMLElement>('#boot-label')!
+const boot = document.getElementById('boot')!
 async function stage(value: number, message: string) {
   progress.value = value
   label.textContent = message
@@ -15,13 +12,12 @@ async function launch() {
     const {Game} = await import('./core/Game')
     await Game.create(stage)
     await stage(100, '赛道已就绪')
-    document.getElementById('boot')!.hidden = true
+    boot.hidden = true
   } catch (error) {
     console.error(error)
+    boot.setAttribute('data-failed', '')
     label.textContent = '载入失败。请确认网络可用，并在支持 WebGL 2 的浏览器中开启硬件加速。'
-    const retry = document.getElementById('boot-retry')!
-    retry.hidden = false
-    retry.onclick = () => location.reload()
+    document.getElementById('boot-retry')!.hidden = false
   }
 }
 void launch()

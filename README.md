@@ -24,7 +24,7 @@ npm run dev
 
 每条幽灵最多录制 20 分钟。单圈超过此长度时，结算仍可导出时间、名次和勋章。挑战码包含实际数据，分享轨迹时请复制整段文本。
 
-运行 `npm run build` 生成 `dist/`。在生产构建前将 `VITE_PUBLIC_SITE_URL` 设为完整 HTTPS 部署目录，即可生成带绝对图片地址的分享卡片。Vercel、Cloudflare Pages 和 GitHub Pages 的免费部署步骤与上线检查见[部署指南](./DEPLOY.md)。
+运行 `npm run build` 生成 `dist/`。在 PowerShell 运行 `./scripts/package-dist.ps1` 可生成直接上传的 `release-dist.zip`。确定正式域名后，在生产构建前将 `VITE_PUBLIC_SITE_URL` 设为完整 HTTPS 部署目录，即可生成带绝对图片地址的分享卡片。EdgeOne、阿里云 ESA、Cloudflare、Vercel、GitHub Pages 及自有 Nginx 的步骤见[部署指南](./DEPLOY.md)。
 
 ## 选图与玩法
 

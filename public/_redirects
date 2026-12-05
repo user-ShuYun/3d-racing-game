@@ -1,0 +1,6 @@
+# Cloudflare Pages serves static files and falls back to index.html for unmatched URLs.
+# Narrow these rules so a request for a real bundle never receives the game HTML.
+/*/assets/:file /assets/:file 200
+/*/og-cover.jpg /og-cover.jpg 200
+/play /spa-shell.html 200
+/play/* /spa-shell.html 200
