@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#17191c" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2317191c'/%3E%3Cpath d='M8 46 32 16h10L18 46zm18 0 24-30h7L34 46z' fill='%23ff6733'/%3E%3C/svg%3E"
+    />
+    <title>APEXLINE 极线赛车 · 四大赛道与幽灵挑战</title>
+    <meta name="description" content="在四条立体赛道挑战六位车手，漂移、收集道具，留下幽灵最快圈，邀请好友追逐你的成绩。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:title" content="APEXLINE 极线赛车 · 来挑战我的最快圈" />
+    <meta property="og:description" content="四条赛道，七车同场。用一段挑战口令，让朋友与自己的幽灵车竞速。" />
+    <meta property="og:image" content="./og-cover.jpg" />
+    <meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="APEXLINE 极线赛车挑战封面" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <style>
+      html,body{margin:0;background:#17191c}
+      #boot{position:fixed;inset:0;z-index:1000;background:#17191c;color:#f5eadb;display:grid;place-content:center;font:600 15px system-ui,sans-serif}
+      #boot[hidden]{display:none}#boot strong{font:italic 900 clamp(44px,9vw,90px)/1 Arial,sans-serif;letter-spacing:-.07em}
+      #boot progress{accent-color:#ff7545;width:100%;height:5px;margin:24px 0 12px}#boot span{color:#ffae88}
+    </style>
+  </head>
+  <body>
+    <div id="boot" role="status" aria-live="polite">
+      <strong>APEXLINE</strong><progress id="boot-progress" max="100" value="3" aria-label="加载游戏"></progress>
+      <span id="boot-label">正在加载赛车引擎…</span>
+      <button id="boot-retry" type="button" hidden>重新载入</button>
+      <noscript>请开启 JavaScript 后重新载入游戏。</noscript>
+    </div>
+    <div id="app" data-mode="menu">
+      <header class="topbar">
+        <div class="brand">
+          <svg viewBox="0 0 48 32" aria-hidden="true">
+            <path d="M1 27 22 4h9L11 27zm15 0L36 4h9L25 27zm14 0 8-9h9l-8 9z" /></svg
+          ><span>APEX<span class="brand-light">LINE</span></span>
+        </div>
+        <span class="brand-rule"></span><span class="brand-series">ARCADE RACING</span>
+        <div class="top-actions">
+          <button
+            id="sound"
+            class="tool-button"
+            type="button"
+            aria-label="静音"
+            title="切换声音"
+            aria-pressed="false"
+          >
+            <i data-icon="volume"></i><span>声音开启</span>
+          </button>
+          <span class="action-rule"></span>
+          <button
+            id="fullscreen"
+            class="tool-button icon-only"
+            type="button"
+            aria-label="进入全屏"
+            title="全屏"
+          >
+            <i data-icon="expand"></i>
+          </button>
+        </div>
+      </header>
+      <main id="stage">
+        <canvas id="world" aria-label="三维赛车场景"></canvas>
+        <div class="hero-shade menu-only"></div>
+        <section class="hero-copy menu-only" aria-label="赛道信息">
+          <div class="eyebrow">
+            <span class="eyebrow-line"></span><span id="series-title">PACIFIC COAST SERIES</span>
+          </div>
+          <h1><span>SUNSET</span><span>CIRCUIT</span></h1>
+          <div class="circuit-subtitle" id="course-title">阳光海岸高速环线</div>
+          <div class="track-stats">
+            <span><i data-icon="flag"></i><strong id="format-label">3 圈</strong></span
+            ><b></b> <span><i data-icon="route"></i><strong id="track-length">—</strong> KM</span><b></b>
+            <span><i data-icon="drivers"></i>7 位车手</span>
+          </div>
+        </section>
+        <div class="track-tag menu-only">
+          <span class="live-dot"></span>赛道预览<span class="tag-slashes">///</span>
+        </div>
+        <label class="car-tag menu-only" for="vehicle-model"><span></span>车型
+          <select id="vehicle-model" aria-label="展厅车型"></select></label>
+        <div id="race-hud" hidden>
+          <div class="race-standing hud-plate">
+            <div>
+              <label>排名</label>
+              <p><strong id="rank">4</strong><small id="rank-total"> / 7</small></p>
+            </div>
+            <div>
+              <label id="lap-label">圈数</label>
+              <p><strong id="lap">1</strong><small id="lap-total"> / 3</small></p>
+            </div>
+          </div>
+          <div class="timing hud-plate">
+            <div><label>当前单圈</label><strong id="lap-time">00:00.000</strong></div>
+            <div><label>最佳单圈</label><span id="best-time">--:--.---</span></div>
+            <div class="gap-row">
+              <label>前车</label><span id="ahead-gap">—</span><label>后车</label
+              ><span id="behind-gap">—</span>
+            </div>
+          </div>
+          <div id="driver-labels"></div>
+          <div class="race-mode-stack">
+            <div id="elimination-clock" hidden>末位淘汰 <b>25.0</b> s</div>
+            <button id="inventory" type="button" title="释放主槽道具（E / F / 鼠标右键）" hidden>
+              <span class="item-slot primary-slot"></span><span class="item-slot spare-slot"></span>
+            </button>
+            <div id="missile-alert" hidden>⚠ 导弹锁定</div>
+          </div>
+          <div id="event-feed" aria-live="polite"></div>
+          <div id="road-feedback" hidden></div>
+          <div class="map-box hud-plate">
+            <canvas id="minimap" width="270" height="178" aria-label="实时赛道小地图"></canvas>
+          </div>
+          <div class="telemetry hud-plate">
+            <div class="speed-main">
+              <strong id="speed">000</strong><span>KM/H</span>
+              <div class="gear"><label>GEAR</label><b id="gear">N</b></div>
+            </div>
+            <div class="rpm"><span id="rpm"></span></div>
+            <div class="nitro-caption"><i data-icon="bolt"></i> NITRO <b id="nitro-value">64%</b></div>
+            <div class="nitro-meter"><span id="nitro-bar"></span></div>
+          </div>
+          <div class="race-tools">
+            <button
+              type="button"
+              id="camera"
+              class="tool-button"
+              title="切换视角 C"
+              aria-label="切换视角"
+            >
+              <i data-icon="camera"></i></button
+            ><button type="button" id="pause" class="tool-button" title="暂停 P" aria-label="暂停">
+              <i data-icon="pause"></i>
+            </button>
+          </div>
+        </div>
+        <div id="countdown" hidden></div>
+        <div id="race-toast" role="status" hidden></div>
+        <div id="touch-controls" role="group" aria-label="触屏驾驶" hidden>
+          <div class="touch-steering">
+            <button type="button" data-auto-throttle aria-label="自动油门" aria-pressed="true">
+              <i></i>自动油门 <b>开</b>
+            </button>
+            <button type="button" data-drive="left" aria-label="左转">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 4 7 12l9 8"/></svg>
+            </button>
+            <button type="button" data-drive="right" aria-label="右转">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m8 4 9 8-9 8"/></svg>
+            </button>
+          </div>
+          <div class="touch-pedals">
+            <button type="button" data-drive="item" aria-label="使用当前道具" hidden>
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm0 10v9M3 7l9 5 9-5"/></svg><span>道具</span>
+            </button>
+            <button type="button" data-drive="handbrake" aria-label="手刹漂移">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m13 4 6 2-2 7-7-2 3-7Zm-4 9c3 4-5 2-3 7m9-5c2 3-5 2-3 7"/></svg><span>漂移</span>
+            </button>
+            <button type="button" data-drive="nitro" aria-label="氮气加速">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-13h-7l1-7Z"/></svg><span>氮气</span>
+            </button>
+            <button type="button" data-drive="brake" aria-label="刹车或倒车">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 4 12 2-2 14-12-2 2-14Zm2 4 6 1m-7 3 6 1m-7 3 6 1"/></svg><span>刹车</span>
+            </button>
+            <button type="button" data-drive="throttle" aria-label="手动油门">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m10 3 9 2-4 16-9-2 4-16Zm2 4-2 9m5-8-2 9"/></svg><span>油门</span>
+            </button>
+          </div>
+        </div>
+        <div id="finish-film" hidden>
+          <span>FINISH CAM <b id="film-label">冲线回放</b></span>
+          <button id="skip-film" type="button">查看成绩 ↗</button>
+        </div>
+        <div id="overlay" hidden>
+          <section id="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title"></section>
+        </div>
+      </main>
+      <section class="garage menu-only">
+        <div class="setup-heading">
+          <div class="section-heading">
+            <i class="race-bars"></i>
+            <h2>赛前设置</h2>
+            <small>RACE SETUP</small>
+          </div>
+          <span class="rule"></span
+          ><button class="course-open" id="ghost-settings" type="button">幽灵挑战 <small id="ghost-label">个人最佳</small></button>
+          <button class="course-open" id="choose-track" type="button">
+            <i data-icon="route"></i>选择赛道 <small id="track-index">01 / 04</small><b>↗</b>
+          </button>
+        </div>
+        <div class="setup-grid">
+          <fieldset class="setup-box paint-box">
+            <legend class="visually-hidden">车身配色</legend>
+            <div class="box-heading">
+              <i data-icon="paint"></i><span>车身配色</span><small id="paint-name">象牙白</small>
+            </div>
+            <div id="colors" class="swatches"></div>
+          </fieldset>
+          <fieldset class="setup-box difficulty-box">
+            <legend class="visually-hidden">比赛难度</legend>
+            <div class="box-heading"><i data-icon="levels"></i><span>比赛难度</span></div>
+            <div id="difficulties" class="difficulties">
+              <button type="button" data-diff="easy">新手</button
+              ><button type="button" data-diff="normal" aria-pressed="true">竞速</button
+              ><button type="button" data-diff="hard">专业</button
+              ><button type="button" data-diff="master">大师</button>
+            </div>
+          </fieldset>
+          <fieldset class="setup-box mode-box">
+            <legend class="visually-hidden">玩法模式</legend>
+            <label class="box-heading" for="race-mode"
+              ><i data-icon="flag"></i><span>玩法模式</span></label
+            >
+            <select id="race-mode" aria-label="玩法模式"></select>
+          </fieldset>
+          <button id="start" type="button" class="start-button">
+            <span class="start-text"><small>START ENGINE</small><strong>开始比赛</strong></span
+            ><i data-icon="forward"></i>
+          </button>
+        </div>
+      </section>
+      <footer class="controls menu-only">
+        <div class="controls-title"><i data-icon="keyboard"></i><strong>驾驶操作</strong></div>
+        <div class="key-list">
+          <span><kbd>W</kbd><kbd>S</kbd>油门 / 刹车</span><span><kbd>A</kbd><kbd>D</kbd>转向</span
+          ><span><kbd>SPACE</kbd>漂移</span><span><kbd>SHIFT</kbd>氮气</span><span><kbd>C</kbd>视角</span
+          ><span><kbd>R</kbd>复位</span><span><kbd>E</kbd><kbd>F</kbd>道具</span
+          ><span><kbd>ESC</kbd>暂停</span>
+        </div>
+      </footer>
+    </div>
+    <dialog id="track-picker" aria-labelledby="picker-heading">
+      <div class="picker-header">
+        <div>
+          <small>APEXLINE / CIRCUITS</small>
+          <h2 id="picker-heading">选择赛道</h2>
+        </div>
+        <button type="button" id="picker-close" aria-label="关闭选图">×</button>
+      </div>
+      <div id="track-cards"></div>
+    </dialog>
+    <dialog id="challenge-panel" class="paddock-panel" aria-labelledby="challenge-heading">
+      <div class="picker-header"><div><small>TIME ATTACK</small><h2 id="challenge-heading">幽灵挑战</h2></div><button type="button" id="challenge-close" aria-label="关闭幽灵设置">×</button></div>
+      <label for="ghost-source">挑战目标</label>
+      <select id="ghost-source"><option value="off">关闭幽灵车</option><option value="local">个人最快单圈</option><option value="friend">好友的挑战</option></select>
+      <label for="challenge-input">好友挑战口令</label>
+      <textarea id="challenge-input" rows="3" spellcheck="false" placeholder="粘贴 APEX1 口令或整段分享文本"></textarea>
+      <button id="import-challenge" type="button" class="action-accent">载入好友挑战</button>
+      <p id="challenge-status" role="status"></p>
+    </dialog>
+    <dialog id="share-panel" class="paddock-panel" aria-labelledby="share-heading">
+      <div class="picker-header"><div><small>APEXLINE / RESULTS</small><h2 id="share-heading">分享战绩</h2></div><button id="share-close" type="button" aria-label="关闭分享">×</button></div>
+      <textarea id="share-text" rows="4" readonly aria-label="挑战口令" hidden></textarea>
+      <img id="poster-preview" alt="本场战绩挑战卡" hidden />
+      <p id="share-status" role="status"></p>
+      <a class="action-accent" id="poster-download" hidden>保存 PNG 战绩卡</a>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

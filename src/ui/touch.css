@@ -1,0 +1,337 @@
+#app[data-touch-device] {
+  --touch-key: clamp(49px, 6.9vmin, 65px);
+  --touch-gap: 6px;
+  --touch-bottom: max(10px, env(safe-area-inset-bottom));
+  --touch-left: max(12px, env(safe-area-inset-left));
+  --touch-right: max(12px, env(safe-area-inset-right));
+  --control-height: calc(2 * var(--touch-key) + var(--touch-gap));
+}
+#app[data-touch-device]:not([data-mode='menu']) #stage {
+  overscroll-behavior: contain;
+}
+#app[data-touch-device] #touch-controls {
+  inset: auto var(--touch-right) var(--touch-bottom) var(--touch-left);
+  align-items: flex-end;
+  z-index: 3;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+#app #touch-controls > div {
+  display: grid;
+  gap: var(--touch-gap);
+}
+#app #touch-controls .touch-steering {
+  grid-template-columns: repeat(2, var(--touch-key));
+  align-items: end;
+  justify-items: stretch;
+}
+#app #touch-controls .touch-pedals {
+  grid-template-columns: repeat(2, var(--touch-key));
+  grid-template-areas: 'drift nitro' 'brake gas';
+}
+#app #touch-controls[data-items] .touch-pedals {
+  grid-template-columns: repeat(3, var(--touch-key));
+  grid-template-areas: 'item drift nitro' '. brake gas';
+}
+#app #touch-controls button {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  width: var(--touch-key);
+  height: var(--touch-key);
+  border: 1px solid #f7efe865;
+  border-radius: 13px;
+  padding: 0;
+  background: linear-gradient(155deg, #2e323ad1, #20232a9e);
+  color: #f9f7ec;
+  box-shadow:
+    inset 0 1px 0 #ffffff17,
+    0 2px 7px #11131a40;
+  font:
+    650 10px/1 system-ui,
+    sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#app #touch-controls button svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#app #touch-controls .touch-steering [data-drive] {
+  height: calc(var(--touch-key) + 5px);
+  border-radius: 13px;
+}
+#app #touch-controls .touch-steering [data-drive] svg {
+  width: 23px;
+  height: 23px;
+  stroke-width: 3;
+}
+#app #touch-controls [data-drive='item'] {
+  grid-area: item;
+  color: #ffe4a2;
+}
+#app #touch-controls [data-drive='handbrake'] {
+  grid-area: drift;
+}
+#app #touch-controls [data-drive='nitro'] {
+  grid-area: nitro;
+  color: #a4f1e2;
+}
+#app #touch-controls [data-drive='brake'] {
+  grid-area: brake;
+}
+#app #touch-controls [data-drive='throttle'] {
+  grid-area: gas;
+  color: #ffc2a4;
+}
+#app #touch-controls [data-held] {
+  background: #a54f32e8;
+  border-color: #ffd5b7;
+  color: white;
+  box-shadow: inset 0 1px 5px #37130765;
+}
+#app #touch-controls [data-auto-throttle] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  grid-column: 1/-1;
+  width: auto;
+  height: max(44px, calc(var(--touch-key) - 5px));
+  border-radius: 18px;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  position: relative;
+  isolation: isolate;
+  white-space: nowrap;
+  color: #eeeae2;
+}
+#app #touch-controls [data-auto-throttle]::before {
+  content: '';
+  position: absolute;
+  inset: 7px 1px;
+  z-index: -1;
+  border: 1px solid #ffffff55;
+  border-radius: 18px;
+  background: #20232bbd;
+}
+#app #touch-controls [data-auto-throttle] i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #bdb9b0;
+}
+#app #touch-controls [data-auto-throttle][aria-pressed='true'] i {
+  background: #88e3bf;
+}
+#app #touch-controls [data-auto-throttle] b {
+  color: #c4e6d9;
+}
+
+/* Keep the two thumb groups on a separate row from instrumentation. */
+#app[data-touch-device] .map-box,
+#app[data-touch-device] .telemetry {
+  bottom: calc(var(--touch-bottom) + var(--control-height) + 10px);
+}
+#app[data-touch-device] .map-box {
+  left: var(--touch-left);
+}
+#app[data-touch-device] .telemetry {
+  right: var(--touch-right);
+}
+#app[data-touch-device] .race-tools {
+  bottom: auto;
+  top: 127px;
+  left: auto;
+  right: var(--touch-right);
+  transform: none;
+}
+#app[data-touch-device] .race-tools button {
+  min-width: 44px;
+  min-height: 44px;
+}
+#app[data-touch-device] #event-feed {
+  top: 181px;
+  right: var(--touch-right);
+}
+#app[data-touch-device] #road-feedback {
+  bottom: calc(var(--touch-bottom) + var(--control-height) + 123px);
+}
+
+@media (orientation: portrait) and (max-width: 650px) {
+  #app[data-touch-device] .race-standing {
+    left: var(--touch-left);
+    top: 12px;
+  }
+  #app[data-touch-device] .timing {
+    right: var(--touch-right);
+    top: 12px;
+  }
+  #app[data-touch-device] .race-tools {
+    top: 100px;
+  }
+  #app[data-touch-device] #event-feed {
+    top: 154px;
+  }
+  #app[data-touch-device] .race-mode-stack {
+    top: 93px;
+    left: var(--touch-left);
+  }
+  #app[data-touch-device] #race-toast {
+    top: 36%;
+  }
+}
+@media (orientation: landscape) {
+  #app[data-touch-device] .race-tools {
+    top: 10px;
+    left: calc(var(--touch-left) + 205px);
+    right: auto;
+  }
+  #app[data-touch-device] .race-standing {
+    left: var(--touch-left);
+    top: 10px;
+  }
+  #app[data-touch-device] .timing {
+    right: var(--touch-right);
+    top: 10px;
+  }
+  #app[data-touch-device] #event-feed {
+    top: 103px;
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  #app[data-touch-device] {
+    --touch-key: clamp(44px, 12.5dvh, 56px);
+    --touch-gap: 5px;
+    --touch-bottom: max(6px, env(safe-area-inset-bottom));
+  }
+  #app[data-touch-device] .topbar {
+    height: 40px;
+    min-height: 40px;
+  }
+  #app[data-touch-device] .race-standing {
+    padding: 5px 9px;
+    gap: 8px;
+  }
+  #app[data-touch-device] .race-standing > div + div {
+    padding-left: 9px;
+  }
+  #app[data-touch-device] .race-standing p strong {
+    font-size: 26px;
+  }
+  #app[data-touch-device] .race-standing p small {
+    font-size: 13px;
+  }
+  #app[data-touch-device] .race-standing label {
+    font-size: 9px;
+  }
+  #app[data-touch-device] .timing {
+    min-width: 129px;
+    padding: 3px 8px;
+  }
+  #app[data-touch-device] .timing > div {
+    margin: 2px 0;
+  }
+  #app[data-touch-device] .timing strong {
+    font-size: 12px;
+  }
+  #app[data-touch-device] .timing label,
+  #app[data-touch-device] .timing span {
+    font-size: 9px;
+  }
+  #app[data-touch-device] .race-tools {
+    left: calc(var(--touch-left) + 115px);
+    gap: 3px;
+  }
+  #app[data-touch-device] .race-tools button {
+    min-width: 44px;
+    height: 44px;
+  }
+  #app[data-touch-device] .race-mode-stack {
+    top: 9px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  #app[data-touch-device] .item-slot {
+    min-width: 48px;
+    min-height: 34px;
+    padding: 2px 4px;
+  }
+  #app[data-touch-device] .item-slot svg {
+    width: 15px;
+    height: 15px;
+  }
+  #app[data-touch-device] .item-slot small {
+    font-size: 6px;
+  }
+  #app[data-touch-device] .spare-slot {
+    min-width: 36px;
+  }
+  #app[data-touch-device] #event-feed {
+    top: 80px;
+    right: calc(var(--touch-right) + 109px);
+    max-width: 22vw;
+  }
+  #app[data-touch-device] #event-feed span:nth-child(n + 3) {
+    display: none;
+  }
+  #app[data-touch-device] #road-feedback {
+    bottom: calc(var(--touch-bottom) + var(--control-height) + 6px);
+  }
+  #app[data-touch-device] .map-box {
+    left: var(--touch-left);
+    top: 77px;
+    bottom: auto;
+    padding: 2px 5px;
+  }
+  #app[data-touch-device] #minimap {
+    width: 85px;
+    height: 56px;
+  }
+  #app[data-touch-device] .telemetry {
+    left: auto;
+    right: var(--touch-right);
+    top: 82px;
+    bottom: auto;
+    width: 103px;
+    min-width: 0;
+    padding: 3px 6px 5px;
+  }
+  #app[data-touch-device] .speed-main > strong {
+    font-size: 27px;
+  }
+  #app[data-touch-device] .gear b {
+    font-size: 18px;
+  }
+  #app[data-touch-device] .nitro-caption,
+  #app[data-touch-device] .rpm,
+  #app[data-touch-device] .nitro-meter {
+    margin-top: 3px;
+  }
+  #app[data-touch-device] .speed-main > span,
+  #app[data-touch-device] .nitro-caption {
+    font-size: 8px;
+  }
+  #app[data-touch-device] #race-toast {
+    top: 40%;
+    font-size: 11px;
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) and (max-width: 550px) {
+  #app[data-touch-device] .race-tools {
+    top: 70px;
+    left: calc(var(--touch-left) + 85px);
+    flex-direction: column;
+  }
+  #app[data-touch-device] #minimap {
+    width: 65px;
+    height: 43px;
+  }
+}

@@ -1,0 +1,23 @@
+# Dependencies and generated bundles
+node_modules/
+dist/
+offline/
+.vite/
+coverage/
+*.tsbuildinfo
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+!.env.sample
+*.local
+.vercel/
+.wrangler/
+.dev.vars
+.dev.vars.*
+
+# Logs and desktop metadata
+*.log
+.DS_Store
+Thumbs.db
