@@ -1,10 +1,15 @@
 #app[data-touch-device] {
+  padding-top: env(safe-area-inset-top, 0px);
   --touch-key: clamp(49px, 6.9vmin, 65px);
   --touch-gap: 6px;
   --touch-bottom: max(10px, env(safe-area-inset-bottom));
   --touch-left: max(12px, env(safe-area-inset-left));
   --touch-right: max(12px, env(safe-area-inset-right));
   --control-height: calc(2 * var(--touch-key) + var(--touch-gap));
+}
+#app[data-touch-device] .topbar {
+  padding-left: max(var(--side), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--side), env(safe-area-inset-right, 0px));
 }
 #app[data-touch-device]:not([data-mode='menu']) #stage {
   overscroll-behavior: contain;

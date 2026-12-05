@@ -437,6 +437,29 @@
     top: 88px;
   }
 }
+/* The two-row picker needs less vertical spacing on short laptops and tablets. */
+@media (min-width: 651px) and (max-width: 930px) and (max-height: 840px) {
+  #track-picker {
+    max-height: calc(100dvh - 24px);
+    padding: 12px 16px;
+  }
+  #track-picker .picker-header {
+    margin-bottom: 10px;
+  }
+  #picker-heading {
+    margin-top: 2px;
+    font-size: 22px;
+  }
+  #track-cards {
+    gap: 8px;
+  }
+  .card-details {
+    padding: 10px 12px;
+  }
+  .card-details p {
+    margin: 6px 0 8px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   #missile-alert,
   #elimination-clock.urgent {

@@ -449,6 +449,8 @@ h1 span + span {
   position: relative;
   overflow: hidden;
   display: flex;
+  min-inline-size: max-content;
+  column-gap: 6px;
   align-items: center;
   justify-content: space-between;
   text-align: left;
@@ -472,6 +474,7 @@ h1 span + span {
 .start-text {
   display: flex;
   flex-direction: column;
+  white-space: nowrap;
   gap: 3px;
   position: relative;
 }
@@ -887,7 +890,14 @@ kbd {
     gap: 14px;
   }
   .start-button {
-    padding-inline: 14px;
+    padding-inline: 12px;
+  }
+  .start-text strong {
+    font-size: 20px;
+  }
+  .start-button > i {
+    width: 24px;
+    height: 24px;
   }
 }
 @media (max-width: 650px) {
@@ -1011,7 +1021,7 @@ kbd {
   }
   .start-button {
     grid-column: 1/-1;
-    padding: 7px 16px;
+    padding: 7px clamp(9px, 3vw, 16px);
   }
   .start-text {
     flex-direction: row-reverse;
